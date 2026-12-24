@@ -2,7 +2,7 @@
 
 <img src="docs/icon.png" width="128" alt="Trace-ikonen">
 
-*For learning purpose only.* Utvecklare: Claes Sundman S.N.C AB.
+*For learning purpose only.* Utvecklare: Shakoor.
 
 Android-app som loggar vilka mobilmaster telefonen hör, ritar ut dem på OpenStreetMap
 och varnar för tre sorters avvikelser:

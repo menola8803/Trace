@@ -10,7 +10,7 @@
     <string name="close">Stäng</string>
     <string name="error_generic">Något gick fel.</string>
     <string name="tap_to_close">Tryck bredvid rutan för att stänga</string>
-    <string name="developer_line">Utvecklare: Claes Sundman S.N.C AB - 2026</string>
+    <string name="developer_line">Utvecklare: Shakoor</string>
     <string name="learning_only">Endast för lärande syfte</string>
     <string name="learning_only_caps">ENDAST FÖR LÄRANDE SYFTE</string>
     <string name="attribution">Kartdata © OpenStreetMap-bidragsgivare. Celldata © OpenCellID, CC BY-SA 4.0.</string>
@@ -133,7 +133,7 @@
     <!-- Lagring i Download/Trace -->
     <string name="storage_title">Trace sparar loggar</string>
     <string name="storage_message">Trace skapar mappen Download/Trace på telefonen. Där sparas en fil per dag med alla mätningar och en med alla händelser.\n\nAndroid tar inte bort mappen automatiskt när du avinstallerar appen. Använd Inställningar → Ta bort Trace-mappen innan du avinstallerar.</string>
-    <string name="storage_info_file">Trace sparar en fil per dag i den här mappen:\n\ntrace-ÅÅÅÅ-MM-DD.csv: alla mätningar\ntrace-ÅÅÅÅ-MM-DD-handelser.csv: alla avvikelser och nedgraderingar\n\nMappen tas inte bort automatiskt när appen avinstalleras. Använd Inställningar → Ta bort Trace-mappen i appen, eller radera mappen själv.\n\nUtvecklare: Claes Sundman S.N.C AB. Endast för lärande syfte.\n</string>
+    <string name="storage_info_file">Trace sparar en fil per dag i den här mappen:\n\ntrace-ÅÅÅÅ-MM-DD.csv: alla mätningar\ntrace-ÅÅÅÅ-MM-DD-handelser.csv: alla avvikelser och nedgraderingar\n\nMappen tas inte bort automatiskt när appen avinstalleras. Använd Inställningar → Ta bort Trace-mappen i appen, eller radera mappen själv.\n\nUtvecklare: Shakoor. Endast för lärande syfte.\n</string>
     <string name="storage_section">LAGRING</string>
     <string name="storage_path">Download/Trace</string>
     <string name="storage_desc">En fil per dag med mätningar och en med händelser. Android tar inte bort mappen när appen avinstalleras.</string>

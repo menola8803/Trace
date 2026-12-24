@@ -7,7 +7,7 @@
     <string name="close">Close</string>
     <string name="error_generic">Something went wrong.</string>
     <string name="tap_to_close">Tap beside the box to close</string>
-    <string name="developer_line">Developer: Claes Sundman S.N.C AB - 2026</string>
+    <string name="developer_line">Developer: Shakoor</string>
     <string name="learning_only">For learning purpose only</string>
     <string name="learning_only_caps">FOR LEARNING PURPOSE ONLY</string>
     <string name="attribution">Map data © OpenStreetMap contributors. Cell data © OpenCellID, CC BY-SA 4.0.</string>
@@ -124,7 +124,7 @@
 
     <string name="storage_title">Trace saves logs</string>
     <string name="storage_message">Trace creates the folder Download/Trace on the phone. It saves one file per day with all measurements and one with all events.\n\nAndroid does not remove the folder automatically when you uninstall the app. Use Settings → Remove the Trace folder before you uninstall.</string>
-    <string name="storage_info_file">Trace saves one file per day in this folder:\n\ntrace-YYYY-MM-DD.csv: all measurements\ntrace-YYYY-MM-DD-handelser.csv: all anomalies and downgrades\n\nThe folder is not removed automatically when the app is uninstalled. Use Settings → Remove the Trace folder in the app, or delete the folder yourself.\n\nDeveloper: Claes Sundman S.N.C AB. For learning purpose only.\n</string>
+    <string name="storage_info_file">Trace saves one file per day in this folder:\n\ntrace-YYYY-MM-DD.csv: all measurements\ntrace-YYYY-MM-DD-handelser.csv: all anomalies and downgrades\n\nThe folder is not removed automatically when the app is uninstalled. Use Settings → Remove the Trace folder in the app, or delete the folder yourself.\n\nDeveloper: Shakoor. For learning purpose only.\n</string>
     <string name="storage_section">STORAGE</string>
     <string name="storage_path">Download/Trace</string>
     <string name="storage_desc">One file per day with measurements and one with events. Android does not remove the folder when the app is uninstalled.</string>
