@@ -74,11 +74,13 @@ import kotlin.math.pow
 class MainActivity : BaseActivity() {
 
     /** Live-panelen: alla celler telefonen hör just nu. */
-    private val livePanel by lazy {
+    private val livePanel: LivePanel by lazy {
         LivePanel(this, findViewById(R.id.root)).apply { onChange = { open -> liveBack.isEnabled = open } }
     }
-    private val liveBack = object : androidx.activity.OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = livePanel.close()
+    private val liveBack: androidx.activity.OnBackPressedCallback = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            livePanel.close()
+        }
     }
 
 
