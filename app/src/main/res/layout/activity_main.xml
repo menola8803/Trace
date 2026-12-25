@@ -95,13 +95,25 @@
         android:contentDescription="@string/replay_button"
         android:src="@drawable/ic_replay" />
 
+    <!-- Live: alla celler telefonen hör just nu, med väntad styrka -->
+    <ImageButton
+        android:id="@+id/btnLive"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="192dp"
+        android:layout_marginRight="12dp"
+        android:background="@drawable/bg_round_button"
+        android:contentDescription="@string/live_button"
+        android:src="@drawable/ic_live" />
+
     <!-- Händelseknapp: syns när något har hänt, med antal nya -->
     <FrameLayout
         android:id="@+id/eventWrap"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="top|end"
-        android:layout_marginTop="192dp"
+        android:layout_marginTop="252dp"
         android:layout_marginRight="12dp"
         android:clipChildren="false"
         android:visibility="gone">

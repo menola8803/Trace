@@ -55,6 +55,12 @@
                 android:textColor="@color/ink"
                 android:textSize="16sp" />
             <TextView style="@style/Trace.Label" android:layout_marginTop="2dp" android:textSize="12sp" android:text="@string/ta_desc" />
+            <FrameLayout
+                android:id="@+id/taModeSeg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+            <TextView android:id="@+id/taModeDesc" style="@style/Trace.Label" android:layout_marginTop="6dp" android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Karta -->
@@ -69,6 +75,17 @@
                 android:textColor="@color/ink"
                 android:textSize="16sp" />
             <TextView style="@style/Trace.Label" android:layout_marginTop="4dp" android:textSize="12sp" android:text="@string/mast_details_desc" />
+
+            <View style="@style/Trace.Divider" />
+            <Switch
+                android:id="@+id/switchNeighbors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/neighbors_title"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+            <TextView style="@style/Trace.Label" android:layout_marginTop="4dp" android:textSize="12sp" android:text="@string/neighbors_desc" />
         </LinearLayout>
 
         <!-- Apptrafik -->
@@ -229,6 +246,25 @@
                 android:layout_marginTop="10dp"
                 android:text="@string/storage_delete"
                 android:textColor="@color/danger" />
+        </LinearLayout>
+
+        <!-- Mobilnätssäkerhet: kontroll av modemet med root -->
+        <TextView style="@style/Trace.Section" android:text="@string/security_section" />
+        <LinearLayout style="@style/Trace.Card">
+            <TextView style="@style/Trace.Label" android:layout_marginTop="0dp" android:textSize="13sp" android:text="@string/modem_check_desc" />
+            <Button
+                android:id="@+id/btnModemCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/modem_check" />
+            <TextView
+                android:id="@+id/modemResult"
+                style="@style/Trace.Label"
+                android:layout_marginTop="8dp"
+                android:textIsSelectable="true"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Developer -->

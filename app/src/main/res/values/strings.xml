@@ -415,6 +415,54 @@
     <string name="tri_alt_value">osäker, masten kan stå på andra sidan om dina mätningar (streckad)</string>
     <string name="tri_alt_advice">mät längre åt %1$s, bort från linjen, så avgörs vilken sida som stämmer</string>
 
+    <!-- Live-panelen -->
+    <string name="live_button">Live: celler just nu</string>
+    <string name="live_title">Live</string>
+    <string name="live_sub">Alla celler telefonen hör just nu, starkast först</string>
+    <string name="live_waiting">Läser av…</string>
+    <string name="live_need_permission">Trace behöver platsbehörighet för att läsa cellerna.</string>
+    <string name="live_no_cells">Telefonen rapporterar inga celler just nu.</string>
+    <string name="live_calm">Inga tydliga tecken på falsk basstation just nu</string>
+    <string name="live_alert_title">Flera tecken på falsk basstation</string>
+    <string name="live_reason_unknown">okänd cell</string>
+    <string name="live_reason_area">nytt områdesnummer %1$s</string>
+    <string name="live_reason_2g">ansluten till 2G</string>
+    <string name="live_reason_strong">%1$d dB starkare än väntat</string>
+    <string name="live_reason_no_neighbors">inga grannceller</string>
+    <string name="live_connected">ansluten</string>
+    <string name="live_neighbor">granne</string>
+    <string name="live_expected">väntat ≈ %1$d dBm</string>
+    <string name="live_expected_own">väntat %1$d dBm enligt dina mätningar</string>
+    <string name="live_chart">Ansluten cell, senaste fem minuterna</string>
+    <string name="live_note">Tecken, inte bevis. Strecket i stapeln visar väntad styrka utifrån avståndet till masten. Grannar visas med fysiskt nummer (PCI) och kanal, eftersom telefonen inte anger deras fullständiga ID.</string>
+    <string name="status_problem">Inget sparas: %1$s</string>
+
+    <!-- Grannceller och Timing Advance-läge -->
+    <string name="neighbors_title">Spara grannceller</string>
+    <string name="neighbors_desc">Sparar alla celler telefonen hör under inspelning, inte bara den anslutna. Grannar sparas med fysiskt nummer (PCI), kanal och signal och syns i uppspelningen. Av från början.</string>
+    <string name="ta_mode_always">Alltid</string>
+    <string name="ta_mode_live">Bara live</string>
+    <string name="ta_mode_cycle">Växla</string>
+    <string name="ta_mode_desc_always">Mobildatan hålls igång hela inspelningen. Bäst för masterna, men telefonen byter sällan cell.</string>
+    <string name="ta_mode_desc_live">Bara vid liveinspelning. Schemalagda inspelningar på natten låter telefonen byta cell fritt.</string>
+    <string name="ta_mode_desc_cycle">Två minuter med och åtta minuter utan, om och om igen. Både avstånd till masterna och fria cellbyten.</string>
+    <string name="replay_neighbors">Grannar: %1$s</string>
+
+    <!-- Modemkontroll -->
+    <string name="security_section">MOBILNÄTSSÄKERHET</string>
+    <string name="modem_check">Kontrollera modemet (root)</string>
+    <string name="modem_check_desc">Ser efter med root om telefonen har modemets felsökningskanal (/dev/diag) och Androids egen varning för IMSI- och IMEI-frågor. Det avgör om riktiga IMSI-varningar är möjliga. Ändrar inget.</string>
+    <string name="modem_checking">Kontrollerar…</string>
+    <string name="modem_no_root">Root saknas eller nekades. Ge Trace root och försök igen.</string>
+    <string name="modem_diag_yes">✓ /dev/diag finns. Modemets felsökningskanal är öppen, så en IMSI-varning som Rayhunters skulle kunna byggas.</string>
+    <string name="modem_diag_no">✗ /dev/diag finns inte. Kanalen är stängd i den här telefonens system, så modemet går inte att läsa direkt.</string>
+    <string name="modem_android16_yes">✓ Android %1$s: Androids egen varning finns. Slå på den under Inställningar → Säkerhet och integritet → Mer säkerhet → Mobilnätverkssäkerhet.</string>
+    <string name="modem_android16_unknown">Android %1$s: varningen kan finnas om modemet stöder den. Titta under Inställningar → Säkerhet och integritet → Mer säkerhet → Mobilnätverkssäkerhet.</string>
+    <string name="modem_android_old">Android %1$s: Androids egen varning finns från Android 16.</string>
+    <string name="modem_chip">Chip: %1$s</string>
+    <string name="modem_found">Från systemet:</string>
+    <string name="tri_advice_arrow">Gå åt det här hållet och mät</string>
+
     <!-- Apptrafik -->
     <string name="traffic_section">APPTRAFIK</string>
     <string name="traffic_title">Apptrafik</string>

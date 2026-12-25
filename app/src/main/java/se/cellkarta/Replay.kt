@@ -76,6 +76,8 @@ class Replay(
 
     private var rows: List<ReplayRow> = emptyList()
     private var path: List<ReplayRow> = emptyList()
+    /** Sparade grannceller per avläsning, om det var påslaget under inspelningen. */
+    private var neighbors = java.util.TreeMap<Long, List<HeardCell>>()
     private var events: List<FlagRow> = emptyList()
     private var t0 = 0L
     private var t1 = 0L
@@ -176,6 +178,7 @@ class Replay(
         act.lifecycleScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) { db.replayRows(from, to) to db.flagsBetween(from, to) }
+                neighbors = withContext(Dispatchers.IO) { runCatching { db.neighborsBetween(from, to) }.getOrDefault(java.util.TreeMap()) }
                 rows = loaded.first
                 events = loaded.second
                 if (rows.isEmpty() && events.isEmpty()) {
@@ -416,6 +419,10 @@ class Replay(
                     Net.label(act, Net.of(it.key)) + " · " + Texts.cellLabel(it.key) + (it.dbm?.let { d -> " · $d dBm" } ?: ""))
             },
             act.tr(R.string.replay_cells, cellCount, eventIx),
+            neighbors.floorEntry(cur)?.takeIf { cur - it.key < 30_000L }?.value?.takeIf { it.isNotEmpty() }?.let { list ->
+                act.tr(R.string.replay_neighbors, list.take(4).joinToString(", ") { n -> n.shortId + (n.dbm?.let { " $it" } ?: "") } +
+                    if (list.size > 4) " +${list.size - 4}" else "")
+            },
         ).joinToString("\n")
         if (t1 > t0) seek.progress = ((cur - t0) * 1000L / (t1 - t0)).toInt()
         btnPrev.isEnabled = events.isNotEmpty()

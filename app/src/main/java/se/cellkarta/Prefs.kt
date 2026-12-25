@@ -113,4 +113,18 @@ object Prefs {
         putLong("map_lon", java.lang.Double.doubleToRawLongBits(lon))
         putLong("map_zoom", java.lang.Double.doubleToRawLongBits(zoom))
     }
+
+    /** Spara grannceller (fysiskt nummer, kanal, signal) under inspelning. Av från början. */
+    fun saveNeighbors(ctx: Context): Boolean = sp(ctx).getBoolean("save_neighbors", false)
+
+    fun setSaveNeighbors(ctx: Context, on: Boolean) = sp(ctx).edit { putBoolean("save_neighbors", on) }
+
+    const val TA_ALWAYS = 0
+    const val TA_LIVE_ONLY = 1
+    const val TA_CYCLE = 2
+
+    /** När Timing Advance håller mobildatan igång: hela tiden, bara vid liveinspelning, eller växlande. */
+    fun taMode(ctx: Context): Int = sp(ctx).getInt("ta_mode", TA_ALWAYS)
+
+    fun setTaMode(ctx: Context, mode: Int) = sp(ctx).edit { putInt("ta_mode", mode) }
 }

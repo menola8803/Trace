@@ -38,6 +38,8 @@ class CellMonitorService : Service(), LocationListener {
         private const val TAG = "Cellkarta"
         private const val ACTION_TA = "se.cellkarta.TA_CHANGED"
         private const val FIND_INTERVAL_MS = 120_000L
+        private const val TA_CYCLE_MS = 600_000L
+        private const val TA_ON_MS = 120_000L
         private const val FIND_MAX_SITES = 12
 
         /** Timing Advance slogs på eller av i inställningarna: gäller direkt om inspelningen pågår. */
@@ -64,8 +66,29 @@ class CellMonitorService : Service(), LocationListener {
         override fun run() {
             scan()
             findMasts()
+            applyTimingAdvance()
             handler.postDelayed(this, INTERVAL_MS)
         }
+    }
+
+    // ---- Timing Advance ----
+
+    private var sessionKind = CellDb.KIND_LIVE
+    private var startedAt = 0L
+    private var taRunning = false
+
+    /**
+     * Timing Advance håller mobildatan igång, så att nätet behåller telefonen på samma cell.
+     * Efter inställningen: hela tiden, bara vid liveinspelning, eller två minuter av tio.
+     */
+    private fun applyTimingAdvance() {
+        val want = Prefs.timingAdvance(this) && when (Prefs.taMode(this)) {
+            Prefs.TA_LIVE_ONLY -> sessionKind == CellDb.KIND_LIVE
+            Prefs.TA_CYCLE -> ((System.currentTimeMillis() - startedAt) % TA_CYCLE_MS) < TA_ON_MS
+            else -> true
+        }
+        if (want && !taRunning) { taKeeper.start(); taRunning = true }
+        else if (!want && taRunning) { taKeeper.stop(); taRunning = false }
     }
 
     // ---- Hitta master ----
@@ -132,7 +155,7 @@ class CellMonitorService : Service(), LocationListener {
         }
         if (intent?.action == ACTION_TA) {
             if (!started) { stopSelf(); return START_NOT_STICKY }
-            if (Prefs.timingAdvance(this)) taKeeper.start() else taKeeper.stop()
+            applyTimingAdvance()
             return START_STICKY
         }
         try {
@@ -150,12 +173,14 @@ class CellMonitorService : Service(), LocationListener {
             started = true
             // En ny inspelning i loggen: schemalagd eller startad för hand
             val kind = if (Schedule.startedBySchedule(this)) CellDb.KIND_SCHEDULED else CellDb.KIND_LIVE
+            sessionKind = kind
+            startedAt = System.currentTimeMillis()
             sessionId = runCatching {
                 CellDb.get(this).startSession(kind, Prefs.triMode(this) == Prefs.TRI_AUTO, System.currentTimeMillis())
             }.getOrDefault(-1L)
             startLocationUpdates()
             startDisplayInfo()
-            if (Prefs.timingAdvance(this)) taKeeper.start()
+            applyTimingAdvance()
             handler.post(tick)
             LiveStatus.setRunning(true)
         }
@@ -167,6 +192,7 @@ class CellMonitorService : Service(), LocationListener {
         lm.removeUpdates(this)
         stopDisplayInfo()
         taKeeper.stop()
+        taRunning = false
         worker.shutdown()
         finder.shutdown()
         started = false
@@ -250,6 +276,12 @@ class CellMonitorService : Service(), LocationListener {
             }
             detector.process(cells, loc, acc, precise)
             LiveStatus.saved()
+            // Grannceller, om det är påslaget: bara de som inte redan sparats med fullständigt ID
+            if (Prefs.saveNeighbors(this)) runCatching {
+                val heard = CellReader.heard(list).filter { !it.registered && it.key == null }
+                CellDb.get(this).saveNeighbors(System.currentTimeMillis(), loc.latitude, loc.longitude,
+                    cells.firstOrNull { it.registered }?.key, heard)
+            }
             if (sessionId > 0) runCatching {
                 CellDb.get(this).touchSession(sessionId, System.currentTimeMillis(), Prefs.triMode(this) == Prefs.TRI_AUTO)
             }

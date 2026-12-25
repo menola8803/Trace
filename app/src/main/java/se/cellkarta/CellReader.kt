@@ -32,9 +32,59 @@ data class CellObs(
     fun describe(): String = label() + (dbm?.let { " · $it dBm" } ?: "")
 }
 
+/**
+ * En cell som telefonen hör, även grannar utan fullständigt ID. Grannar känns igen på sitt
+ * fysiska nummer ([pci]: PCI i 4G och 5G, PSC i 3G, BSIC i 2G) och kanal.
+ * [key] finns bara när hela ID:t är känt.
+ */
+data class HeardCell(
+    val radio: String,
+    val pci: Int?,
+    val channel: Int?,
+    val dbm: Int?,
+    val registered: Boolean,
+    val key: String?,
+    val area: Int?,
+    val mcc: Int?,
+    val mnc: Int?,
+) {
+    /** Grannens kortnamn, till exempel "4G PCI 123 · 6300" (kanal sist). */
+    val shortId: String get() = buildString {
+        append(Net.of("$radio:").digit).append("G")
+        pci?.let { append(" PCI ").append(it) }
+        channel?.let { append(" · ").append(it) }
+    }
+}
+
 object CellReader {
 
     fun parse(list: List<CellInfo>): List<CellObs> = list.mapNotNull(::parseOne)
+
+    /** Alla celler telefonen hör, anslutna och grannar, starkast först. */
+    fun heard(list: List<CellInfo>): List<HeardCell> = list.mapNotNull { info ->
+        val full = parseOne(info)
+        fun ok(v: Int) = v != CellInfo.UNAVAILABLE && v >= 0
+        fun sig(v: Int) = if (v == CellInfo.UNAVAILABLE || v >= 0) null else v
+        when (info) {
+            is CellInfoLte -> info.cellIdentity.let { id ->
+                HeardCell("LTE", id.pci.takeIf(::ok), id.earfcn.takeIf(::ok), sig(info.cellSignalStrength.dbm),
+                    info.isRegistered, full?.key, full?.area, id.mccString?.toIntOrNull(), id.mncString?.toIntOrNull())
+            }
+            is CellInfoNr -> (info.cellIdentity as CellIdentityNr).let { id ->
+                HeardCell("NR", id.pci.takeIf(::ok), id.nrarfcn.takeIf(::ok), sig((info.cellSignalStrength as CellSignalStrengthNr).dbm),
+                    info.isRegistered, full?.key, full?.area, id.mccString?.toIntOrNull(), id.mncString?.toIntOrNull())
+            }
+            is CellInfoWcdma -> info.cellIdentity.let { id ->
+                HeardCell("UMTS", id.psc.takeIf(::ok), id.uarfcn.takeIf(::ok), sig(info.cellSignalStrength.dbm),
+                    info.isRegistered, full?.key, full?.area, id.mccString?.toIntOrNull(), id.mncString?.toIntOrNull())
+            }
+            is CellInfoGsm -> info.cellIdentity.let { id ->
+                HeardCell("GSM", id.bsic.takeIf(::ok), id.arfcn.takeIf(::ok), sig(info.cellSignalStrength.dbm),
+                    info.isRegistered, full?.key, full?.area, id.mccString?.toIntOrNull(), id.mncString?.toIntOrNull())
+            }
+            else -> null
+        }
+    }.sortedWith(compareByDescending<HeardCell> { it.registered }.thenByDescending { it.dbm ?: -200 })
 
     private fun parseOne(info: CellInfo): CellObs? = when (info) {
         is CellInfoLte -> {

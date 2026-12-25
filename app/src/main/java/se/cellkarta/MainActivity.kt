@@ -73,6 +73,15 @@ import kotlin.math.pow
 
 class MainActivity : BaseActivity() {
 
+    /** Live-panelen: alla celler telefonen hör just nu. */
+    private val livePanel by lazy {
+        LivePanel(this, findViewById(R.id.root)).apply { onChange = { open -> liveBack.isEnabled = open } }
+    }
+    private val liveBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = livePanel.close()
+    }
+
+
     companion object {
         const val EXTRA_LAT = "se.cellkarta.LAT"
         const val EXTRA_LON = "se.cellkarta.LON"
@@ -228,6 +237,7 @@ class MainActivity : BaseActivity() {
 
         replay = Replay(this, map, db, bubble, findViewById(R.id.replayPanel), ::eventMarker, tapOutside) { backToLive() }
         findViewById<View>(R.id.btnReplayDay).setOnClickListener { chooseReplayDay() }
+        findViewById<View>(R.id.btnLive).setOnClickListener { livePanel.open() }
         findViewById<View>(R.id.btnReplay).setOnClickListener { chooseReplayDay() }
         findViewById<View>(R.id.btnBackLive).setOnClickListener { replay.close() }
         // Under uppspelning slutar kartan ovanför panelen, så att positionen alltid syns.
@@ -238,6 +248,7 @@ class MainActivity : BaseActivity() {
         }
         onBackPressedDispatcher.addCallback(this, replayBack)
         onBackPressedDispatcher.addCallback(this, pickerBack)
+        onBackPressedDispatcher.addCallback(this, liveBack)
         findViewById<View>(R.id.pickerScrim).setOnClickListener { hidePicker() }
         findViewById<View>(R.id.pickerClose).setOnClickListener { hidePicker() }
 
@@ -316,6 +327,8 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onPause() {
+        // Live-panelen läser av telefonen var tredje sekund: bara när kartan syns
+        livePanel.close()
         // Kom ihåg Live-kartans utsnitt
         val center = if (replay.active) savedCenter else GeoPoint(map.mapCenter.latitude, map.mapCenter.longitude)
         val zoom = if (replay.active) savedZoom else map.zoomLevelDouble
@@ -387,6 +400,8 @@ class MainActivity : BaseActivity() {
         val record = findViewById<View>(R.id.recordWrap)
         val replayBtn = findViewById<View>(R.id.btnReplay)
         val replayTop = (replayBtn.layoutParams as MarginLayoutParams).topMargin
+        val liveBtn = findViewById<View>(R.id.btnLive)
+        val liveTop = (liveBtn.layoutParams as MarginLayoutParams).topMargin
         val live = findViewById<View>(R.id.btnBackLive)
         val events = findViewById<View>(R.id.eventWrap)
         val eventsTop = (events.layoutParams as MarginLayoutParams).topMargin
@@ -414,6 +429,10 @@ class MainActivity : BaseActivity() {
             }
             record.updateLayoutParams<MarginLayoutParams> {
                 topMargin = recordTop + bars.top
+                rightMargin = gearEnd + bars.right
+            }
+            liveBtn.updateLayoutParams<MarginLayoutParams> {
+                topMargin = liveTop + bars.top
                 rightMargin = gearEnd + bars.right
             }
             replayBtn.updateLayoutParams<MarginLayoutParams> {
@@ -651,9 +670,8 @@ class MainActivity : BaseActivity() {
             counts.seen == 0L -> lines += getString(R.string.hint_waiting)
             counts.known == 0L -> lines += getString(R.string.hint_download)
         }
-        // Felsökning medan inspelningen pågår: hur många avläsningar som faktiskt sparas
-        if (st.running) lines += tr(R.string.status_diag, st.asked, st.answered, st.saved) +
-            (st.problem?.let { " · $it" } ?: "")
+        // Bara om inspelningen inte sparar något efter en minut: vad som är fel
+        if (st.running && st.saved == 0 && st.answered >= 4) st.problem?.let { lines += tr(R.string.status_problem, it) }
         status.text = lines.joinToString("\n")
     }
 
@@ -781,6 +799,8 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.panel).visibility = live
         findViewById<View>(R.id.legend).visibility = live
         findViewById<View>(R.id.btnReplay).visibility = live
+        findViewById<View>(R.id.btnLive).visibility = live
+        if (on) livePanel.close()
         findViewById<View>(R.id.btnBackLive).visibility = if (on) View.VISIBLE else View.GONE
         if (on) findViewById<View>(R.id.eventWrap).visibility = View.GONE
     }
@@ -1037,6 +1057,33 @@ class MainActivity : BaseActivity() {
             map.overlays.add(Polyline(map).apply {
                 setPoints(listOf(center, tip, left, tip, right))
                 outlinePaint.color = tri
+                outlinePaint.strokeWidth = 3f * density
+                outlinePaint.strokeCap = Paint.Cap.ROUND
+                setInfoWindow(null)
+            })
+        }
+
+        // Grov position: en streckad guldpil från masten mot hållet där det saknas mätningar.
+        // Den börjar utanför osäkerhetscirkeln så att den inte blandas ihop med sektorpilarna.
+        val adv = r.adviceOctant
+        if (adv != null && r.quality == Triangulate.Quality.ROUGH) {
+            val gold = ContextCompat.getColor(this, R.color.gold)
+            val brg = adv * 45.0
+            val start = center.destinationPoint(r.radiusM + 20, brg)
+            val tip = center.destinationPoint(r.radiusM + maxOf(150.0, r.radiusM * 0.6), brg)
+            val headLen = maxOf(35.0, r.radiusM * 0.12)
+            map.overlays.add(Polyline(map).apply {
+                setPoints(listOf(start, tip))
+                outlinePaint.color = gold
+                outlinePaint.strokeWidth = 3f * density
+                outlinePaint.strokeCap = Paint.Cap.ROUND
+                outlinePaint.pathEffect = DashPathEffect(floatArrayOf(9f * density, 7f * density), 0f)
+                title = getString(R.string.tri_advice_arrow)
+                setInfoWindow(null)
+            })
+            map.overlays.add(Polyline(map).apply {
+                setPoints(listOf(tip.destinationPoint(headLen, brg + 150), tip, tip.destinationPoint(headLen, brg - 150)))
+                outlinePaint.color = gold
                 outlinePaint.strokeWidth = 3f * density
                 outlinePaint.strokeCap = Paint.Cap.ROUND
                 setInfoWindow(null)

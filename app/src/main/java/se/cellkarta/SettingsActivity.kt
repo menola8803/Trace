@@ -132,6 +132,46 @@ class SettingsActivity : BaseActivity() {
                 CellMonitorService.refreshTimingAdvance(this@SettingsActivity)
             }
         }
+        // När Timing Advance håller mobildatan igång
+        val taDesc = findViewById<TextView>(R.id.taModeDesc)
+        fun showTaMode(m: Int) {
+            taDesc.text = getString(when (m) {
+                Prefs.TA_LIVE_ONLY -> R.string.ta_mode_desc_live
+                Prefs.TA_CYCLE -> R.string.ta_mode_desc_cycle
+                else -> R.string.ta_mode_desc_always
+            })
+        }
+        findViewById<android.widget.FrameLayout>(R.id.taModeSeg).addView(Ui.Segmented(this).apply {
+            set(listOf(
+                Prefs.TA_ALWAYS to getString(R.string.ta_mode_always),
+                Prefs.TA_LIVE_ONLY to getString(R.string.ta_mode_live),
+                Prefs.TA_CYCLE to getString(R.string.ta_mode_cycle),
+            ), Prefs.taMode(this@SettingsActivity))
+            onChange = { m ->
+                Prefs.setTaMode(this@SettingsActivity, m)
+                showTaMode(m)
+                CellMonitorService.refreshTimingAdvance(this@SettingsActivity)
+            }
+        })
+        showTaMode(Prefs.taMode(this))
+
+        // Grannceller
+        findViewById<Switch>(R.id.switchNeighbors).apply {
+            isChecked = Prefs.saveNeighbors(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> Prefs.setSaveNeighbors(this@SettingsActivity, on) }
+        }
+
+        // Modemkontroll med root
+        findViewById<Button>(R.id.btnModemCheck).setOnClickListener { b ->
+            val out = findViewById<TextView>(R.id.modemResult)
+            b.isEnabled = false
+            out.visibility = View.VISIBLE
+            out.text = getString(R.string.modem_checking)
+            lifecycleScope.launch {
+                out.text = withContext(Dispatchers.IO) { ModemCheck.run(this@SettingsActivity) }
+                b.isEnabled = true
+            }
+        }
 
         setupSchedule()
 

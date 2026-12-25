@@ -124,7 +124,7 @@ data class KnownCell(val key: String, val lat: Double, val lon: Double)
  *  flags        avvikelser: ny cell, cell som flyttar sig, nedgradering
  */
 class CellDb private constructor(ctx: Context) :
-    SQLiteOpenHelper(ctx, "cellkarta.db", null, 6) {
+    SQLiteOpenHelper(ctx, "cellkarta.db", null, 7) {
 
     companion object {
         const val FLAG_NEW = "NEW"
@@ -178,6 +178,16 @@ class CellDb private constructor(ctx: Context) :
         createMasts(db)
         createFound(db)
         createSessions(db)
+        createNeighbors(db)
+    }
+
+    /** Grannceller: fysiskt nummer, kanal och signal, med platsen och den anslutna cellen. */
+    private fun createNeighbors(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS neighbors(ts INTEGER NOT NULL, radio TEXT NOT NULL, pci INTEGER, channel INTEGER, " +
+                "dbm INTEGER, lat REAL NOT NULL, lon REAL NOT NULL, serving_key TEXT)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_neighbors_ts ON neighbors(ts)")
     }
 
     private fun createSessions(db: SQLiteDatabase) {
@@ -205,6 +215,7 @@ class CellDb private constructor(ctx: Context) :
         if (oldVersion < 4) db.execSQL("ALTER TABLE obs ADD COLUMN ta_m REAL")
         if (oldVersion < 5) createFound(db)
         if (oldVersion < 6) createSessions(db)
+        if (oldVersion < 7) createNeighbors(db)
     }
 
     /** Master som användaren själv har markerat på kartan. */
@@ -620,12 +631,88 @@ class CellDb private constructor(ctx: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-            listOf("obs", "seen", "flags", "masts", "found_masts", "sessions").forEach { db.delete(it, null, null) }
+            listOf("obs", "seen", "flags", "masts", "found_masts", "sessions", "neighbors").forEach { db.delete(it, null, null) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
     }
+
+    // ---- Grannceller ----
+
+    fun saveNeighbors(ts: Long, lat: Double, lon: Double, servingKey: String?, cells: List<HeardCell>) {
+        if (cells.isEmpty()) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val st = db.compileStatement("INSERT INTO neighbors(ts, radio, pci, channel, dbm, lat, lon, serving_key) VALUES(?,?,?,?,?,?,?,?)")
+            for (c in cells) {
+                st.clearBindings()
+                st.bindLong(1, ts); st.bindString(2, c.radio)
+                c.pci?.let { st.bindLong(3, it.toLong()) } ?: st.bindNull(3)
+                c.channel?.let { st.bindLong(4, it.toLong()) } ?: st.bindNull(4)
+                c.dbm?.let { st.bindLong(5, it.toLong()) } ?: st.bindNull(5)
+                st.bindDouble(6, lat); st.bindDouble(7, lon)
+                servingKey?.let { st.bindString(8, it) } ?: st.bindNull(8)
+                st.executeInsert()
+            }
+            st.close()
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /** Grannarna i den avläsning som ligger närmast tidpunkten, inom [windowMs]. */
+    fun neighborsAt(ts: Long, windowMs: Long): List<HeardCell> {
+        val db = readableDatabase
+        val at = db.rawQuery(
+            "SELECT ts FROM neighbors WHERE ts BETWEEN ? AND ? ORDER BY ABS(ts - ?) LIMIT 1",
+            arrayOf((ts - windowMs).toString(), (ts + windowMs).toString(), ts.toString())
+        ).use { c -> if (c.moveToFirst()) c.getLong(0) else null } ?: return emptyList()
+        return db.rawQuery("SELECT radio, pci, channel, dbm FROM neighbors WHERE ts = ? ORDER BY dbm DESC", arrayOf(at.toString())).use { c ->
+            buildList {
+                while (c.moveToNext()) add(HeardCell(c.getString(0), if (c.isNull(1)) null else c.getInt(1),
+                    if (c.isNull(2)) null else c.getInt(2), if (c.isNull(3)) null else c.getInt(3), false, null, null, null, null))
+            }
+        }
+    }
+
+    /** Alla sparade grannar mellan tidpunkterna, per avläsning. */
+    fun neighborsBetween(from: Long, to: Long): java.util.TreeMap<Long, List<HeardCell>> {
+        val out = java.util.TreeMap<Long, MutableList<HeardCell>>()
+        readableDatabase.rawQuery(
+            "SELECT ts, radio, pci, channel, dbm FROM neighbors WHERE ts BETWEEN ? AND ? ORDER BY ts, dbm DESC LIMIT 50000",
+            arrayOf(from.toString(), to.toString())
+        ).use { c ->
+            while (c.moveToNext()) out.getOrPut(c.getLong(0)) { ArrayList() }.add(HeardCell(c.getString(1),
+                if (c.isNull(2)) null else c.getInt(2), if (c.isNull(3)) null else c.getInt(3),
+                if (c.isNull(4)) null else c.getInt(4), false, null, null, null, null))
+        }
+        @Suppress("UNCHECKED_CAST")
+        return out as java.util.TreeMap<Long, List<HeardCell>>
+    }
+
+    fun neighborCount(from: Long, to: Long): Long =
+        DatabaseUtils.longForQuery(readableDatabase, "SELECT COUNT(*) FROM neighbors WHERE ts BETWEEN ? AND ?", arrayOf(from.toString(), to.toString()))
+
+    // ---- Live-panelen ----
+
+    /** Har området (TAC/LAC) setts förut för operatören, av dig eller i OpenCellID? Prefix: "LTE:240:7:34306:". */
+    fun areaKnown(prefix: String): Boolean {
+        val upper = prefix.dropLast(1) + ";"
+        val args = arrayOf(prefix, upper)
+        val db = readableDatabase
+        return DatabaseUtils.longForQuery(db, "SELECT COUNT(*) FROM (SELECT 1 FROM seen WHERE cell_key >= ? AND cell_key < ? LIMIT 1)", args) > 0 ||
+            DatabaseUtils.longForQuery(db, "SELECT COUNT(*) FROM (SELECT 1 FROM known_cells WHERE cell_key >= ? AND cell_key < ? LIMIT 1)", args) > 0
+    }
+
+    /** Dina exakta mätningar av cellen: plats och signal, för att räkna ut väntad styrka. */
+    fun signalSamples(key: String, limit: Int): List<Triple<Double, Double, Int>> =
+        readableDatabase.rawQuery(
+            "SELECT lat, lon, dbm FROM obs WHERE cell_key = ? AND dbm IS NOT NULL AND (acc IS NULL OR acc <= ${CellMonitorService.MAX_ACCURACY_M}) " +
+                "ORDER BY ts DESC LIMIT $limit", arrayOf(key)
+        ).use { c -> buildList { while (c.moveToNext()) add(Triple(c.getDouble(0), c.getDouble(1), c.getInt(2))) } }
 
     /** En mätning för trianguleringen: plats, noggrannhet, signal och avstånd. */
     data class TriObs(val key: String, val lat: Double, val lon: Double, val acc: Double, val dbm: Int?, val taM: Double?, val ts: Long)

@@ -395,6 +395,54 @@
     <string name="tri_alt_value">uncertain, the mast may be on the other side of your measurements (dashed)</string>
     <string name="tri_alt_advice">measure further to the %1$s, away from the line, to settle which side is right</string>
 
+    <!-- Live panel -->
+    <string name="live_button">Live: cells right now</string>
+    <string name="live_title">Live</string>
+    <string name="live_sub">Every cell the phone hears right now, strongest first</string>
+    <string name="live_waiting">Reading…</string>
+    <string name="live_need_permission">Trace needs location permission to read the cells.</string>
+    <string name="live_no_cells">The phone reports no cells right now.</string>
+    <string name="live_calm">No clear signs of a fake base station right now</string>
+    <string name="live_alert_title">Several signs of a fake base station</string>
+    <string name="live_reason_unknown">unknown cell</string>
+    <string name="live_reason_area">new area code %1$s</string>
+    <string name="live_reason_2g">connected to 2G</string>
+    <string name="live_reason_strong">%1$d dB stronger than expected</string>
+    <string name="live_reason_no_neighbors">no neighbour cells</string>
+    <string name="live_connected">connected</string>
+    <string name="live_neighbor">neighbour</string>
+    <string name="live_expected">expected ≈ %1$d dBm</string>
+    <string name="live_expected_own">expected %1$d dBm from your measurements</string>
+    <string name="live_chart">Connected cell, last five minutes</string>
+    <string name="live_note">Signs, not proof. The line in the bar shows the expected strength from the distance to the mast. Neighbours are shown by physical number (PCI) and channel, because the phone does not give their full ID.</string>
+    <string name="status_problem">Nothing is saved: %1$s</string>
+
+    <!-- Neighbour cells and Timing Advance mode -->
+    <string name="neighbors_title">Save neighbour cells</string>
+    <string name="neighbors_desc">Saves every cell the phone hears while recording, not only the connected one. Neighbours are saved with physical number (PCI), channel and signal, and appear in the replay. Off from the start.</string>
+    <string name="ta_mode_always">Always</string>
+    <string name="ta_mode_live">Live only</string>
+    <string name="ta_mode_cycle">Alternate</string>
+    <string name="ta_mode_desc_always">Mobile data is kept active for the whole recording. Best for the masts, but the phone rarely changes cell.</string>
+    <string name="ta_mode_desc_live">Only during live recordings. Scheduled recordings at night let the phone change cell freely.</string>
+    <string name="ta_mode_desc_cycle">Two minutes on and eight minutes off, over and over. Both distance to the masts and free cell changes.</string>
+    <string name="replay_neighbors">Neighbours: %1$s</string>
+
+    <!-- Modem check -->
+    <string name="security_section">NETWORK SECURITY</string>
+    <string name="modem_check">Check the modem (root)</string>
+    <string name="modem_check_desc">Uses root to see whether the phone has the modem\'s diagnostic channel (/dev/diag) and Android\'s own warning for IMSI and IMEI requests. That decides whether real IMSI warnings are possible. Changes nothing.</string>
+    <string name="modem_checking">Checking…</string>
+    <string name="modem_no_root">Root is missing or was denied. Give Trace root and try again.</string>
+    <string name="modem_diag_yes">✓ /dev/diag exists. The modem\'s diagnostic channel is open, so an IMSI warning like Rayhunter\'s could be built.</string>
+    <string name="modem_diag_no">✗ /dev/diag does not exist. The channel is closed in this phone\'s system, so the modem cannot be read directly.</string>
+    <string name="modem_android16_yes">✓ Android %1$s: Android\'s own warning exists. Turn it on under Settings → Security and privacy → More security → Mobile network security.</string>
+    <string name="modem_android16_unknown">Android %1$s: the warning may exist if the modem supports it. Look under Settings → Security and privacy → More security → Mobile network security.</string>
+    <string name="modem_android_old">Android %1$s: Android\'s own warning exists from Android 16.</string>
+    <string name="modem_chip">Chip: %1$s</string>
+    <string name="modem_found">From the system:</string>
+    <string name="tri_advice_arrow">Go this way and measure</string>
+
     <!-- App traffic -->
     <string name="traffic_section">APP TRAFFIC</string>
     <string name="traffic_title">App traffic</string>
